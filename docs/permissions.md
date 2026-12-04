@@ -8,7 +8,7 @@ Read permissions are required after create and update, during planning, and for 
 
 ## Resource operation matrix
 
-Names below omit the `pangolin_` prefix. `—` means no separate operation; replacement uses the create and delete permissions. `Unavailable` refers to the stock 1.24.0 Integration API. The table covers all 25 declared resource types; this count includes retained compatibility schemas and does not assert that all 25 can complete a lifecycle on the baseline.
+Names below omit the `pangolin_` prefix. `—` means no separate operation; replacement uses the create and delete permissions. `Unavailable` refers to the stock 1.24.0 Integration API. The table covers all 26 declared resource types; this count includes retained compatibility schemas and does not assert that all 26 can complete a lifecycle on the baseline.
 
 | Resource | Create | Refresh / single read | List data source | Update | Delete |
 |---|---|---|---|---|---|
@@ -20,6 +20,7 @@ Names below omit the `pangolin_` prefix. `—` means no separate operation; repl
 | `public_resource_policy` | `createResourcePolicy` | `getResourcePolicy` | `listResourcePolicies` | `updateResourcePolicy` | `deleteResourcePolicy` |
 | `domain` | `createOrgDomain` | `getDomain` | `listOrgDomains` | `updateOrgDomain` (wildcard settings) | `deleteOrgDomain` |
 | `role` | `createRole` | `getRole` + `listRoles` | `listRoles` | `updateRole` | `deleteRole` + `getRole` |
+| `role_client_settings` (1.27.0+) | `updateRoleClientSettings` | `getRoleClientSettings` | — | `updateRoleClientSettings` | `updateRoleClientSettings` |
 | `organization_user` | `createOrgUser` + `getOrgUser` + `listUsers` | `listUsers` + `getOrgUser` | `listUsers` | `updateOrgUser` + role actions below | `removeUser` |
 | `client` | `createClient` | `getClient` | `listClients` | `updateClient` + state actions below | `deleteClient` |
 | `user_client` | **Unavailable** | `getClient` | — | `updateClient` + state actions below | **Unavailable**: shared handler rejects user-associated clients |
@@ -71,6 +72,7 @@ Source anchors: [policy access-control checks](https://github.com/fosrl/pangolin
 | `domains` | `listOrgDomains` |
 | `domain_dns_records` | `getDNSRecords` |
 | `resource_names` | `listResources` |
+| `role_client_settings` (1.27.0+) | `getRoleClientSettings` |
 | `blueprint` | `getBlueprint` |
 | `blueprints` | `listBlueprints` |
 | `invitations` | `listInvitations` |

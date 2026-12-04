@@ -334,3 +334,12 @@ The pinned Pangolin source registers the following Bearer Integration routes eve
 | GET | `/org/{orgId}/public-resource-names` | Alias of `resource-names` |
 
 The domain update `POST` and deprecated `PATCH` routes are present in the OpenAPI document and are mapped to `pangolin_domain`; their runtime request body is supplied by the fixed server source.
+
+## Routes newer than the 1.24.0 baseline
+
+These Bearer Integration routes were added after the pinned 1.24.0 source and require the stated server version.
+
+| Method | Path | Since | Provider disposition |
+|---|---|---|---|
+| GET | `/role/{roleId}/client-settings` | 1.27.0 | Mapped: `pangolin_role_client_settings` read and data source |
+| POST | `/role/{roleId}/client-settings` | 1.27.0 | Mapped: `pangolin_role_client_settings` create, update and destroy (disables the settings) |

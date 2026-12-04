@@ -48,7 +48,7 @@ try {
   $provider = $schema.provider_schemas.'registry.terraform.io/chang196700/pangolin'
   $resourceCount = @($provider.resource_schemas.PSObject.Properties).Count
   $sourceCount = @($provider.data_source_schemas.PSObject.Properties).Count
-  if ($resourceCount -ne 24) { throw "Expected 24 resources, received $resourceCount" }
+  if ($resourceCount -ne 26) { throw "Expected 26 resources, received $resourceCount" }
   terraform "-chdir=$module" validate -no-color
   if ($LASTEXITCODE -ne 0) { throw 'Generated examples failed Terraform validation' }
   Write-Output "Mirror verified: $resourceCount resources, $sourceCount data sources; all resource examples valid."

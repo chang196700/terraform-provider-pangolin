@@ -36,6 +36,10 @@ Domain create accepts `ns`, `cname`, and `wildcard` types subject to the server 
 
 Changing the endpoint from `/v1` to `/api/v1` does not solve these gaps. The [dashboard server](https://github.com/fosrl/pangolin/blob/a235635d9e5a6431ea426431e3e862e965928cd3/server/apiServer.ts#L31) uses `/api/v1`; its [authenticated router](https://github.com/fosrl/pangolin/blob/a235635d9e5a6431ea426431e3e862e965928cd3/server/routers/external.ts#L82) requires `verifySessionUserMiddleware`. The [session verifier](https://github.com/fosrl/pangolin/blob/a235635d9e5a6431ea426431e3e862e965928cd3/server/auth/sessions/verifySession.ts#L7) reads a session cookie, not the Integration API bearer key. This provider implements API Key authentication only.
 
+## Routes newer than the 1.24.0 baseline
+
+`pangolin_role_client_settings` uses `GET` and `POST /role/{roleId}/client-settings`, added in Pangolin 1.27.0. The routes require a valid license and the client settings feature; on an older or unlicensed server every operation of this resource fails. The `POST` route is an upsert whose strict body requires every field, so the provider always sends the complete object. There is no `DELETE` route: destroy sends `enabled = false` with every other value cleared. See the [1.27.2 Integration router](https://github.com/fosrl/pangolin/blob/1a4296fc2b3681a168f2f96a5774ada2c220951f/server/private/routers/integration.ts#L617-L634) and [handlers](https://github.com/fosrl/pangolin/tree/1a4296fc2b3681a168f2f96a5774ada2c220951f/server/private/routers/roleClientSettings).
+
 ## Corrected event destination list route
 
 The supplied OpenAPI declares `GET /org/{orgId}/event-streaming-destination` with a singular final segment. The actual [1.24.0 Integration router](https://github.com/fosrl/pangolin/blob/a235635d9e5a6431ea426431e3e862e965928cd3/server/private/routers/integration.ts#L353) mounts **`GET /org/{orgId}/event-streaming-destinations`**. The provider uses the working plural route for refresh and list data sources; create remains `PUT /org/{orgId}/event-streaming-destination`. The acceptance fixture verifies this distinction.

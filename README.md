@@ -6,7 +6,7 @@ Provider address: **`chang196700/pangolin`**. API baseline: **Pangolin 1.24.0**,
 
 [中文说明](README.zh-CN.md) · [Provider configuration](docs/index.md) · [Resources](docs/resources) · [Data sources](docs/data-sources) · [API coverage](docs/api-coverage.md) · [Compatibility](docs/compatibility.md) · [Permissions](docs/permissions.md) · [Release procedure](docs/releasing.md)
 
-**Pangolin 1.24.0 has documented API limitations.** Some operations declared in its OpenAPI are not mounted on the Integration API, and some mounted handlers require session-only context. All 24 resource schemas are included, but not every lifecycle is usable on an unmodified 1.24.0 server. Read the [compatibility table](docs/compatibility.md) before adopting a resource. Mock tests verify the adapters; they do not prove availability of missing upstream routes.
+**Pangolin 1.24.0 has documented API limitations.** Some operations declared in its OpenAPI are not mounted on the Integration API, and some mounted handlers require session-only context. All 26 resource schemas are included, but not every lifecycle is usable on an unmodified 1.24.0 server. Read the [compatibility table](docs/compatibility.md) before adopting a resource. Mock tests verify the adapters; they do not prove availability of missing upstream routes.
 
 ## Quick start
 
@@ -50,7 +50,7 @@ The `v0.1.1` provider is published at [registry.terraform.io/chang196700/pangoli
 
 ## Coverage
 
-The provider exposes **25 managed resource types**, including `pangolin_domain`, plus single-object data sources, paginated list data sources, and additional domain, DNS, resource-name, certificate, Blueprint, invitation, device and AI catalog queries. HCL attributes are typed and use snake_case. IDs are strings; numeric API IDs are converted at the request boundary.
+The provider exposes **26 managed resource types**, including `pangolin_domain` and `pangolin_role_client_settings` (Pangolin 1.27.0+), plus single-object data sources, paginated list data sources, and additional domain, DNS, resource-name, certificate, Blueprint, invitation, device and AI catalog queries. HCL attributes are typed and use snake_case. IDs are strings; numeric API IDs are converted at the request boundary.
 
 The supplied `openapi.yaml` remains unchanged. [The inventory](docs/api-coverage.md) classifies all **312 operations**, including aliases and intentionally excluded workflows. API descriptions omit most response schemas, so adapters and fixtures also use the pinned upstream implementation. Upstream source is a development reference in ignored `.cache/`, not distributed with this provider.
 

@@ -32,7 +32,11 @@ func WriteDocumentation(root string, check bool) error {
 		if d.Name == "resource_target" {
 			b.WriteString("\nAI targets use `ai/provider_id/target_id`; public targets use `public/resource_id/target_id`.\n")
 		}
-		b.WriteString("\n## API compatibility and permissions\n\nContract checked against Pangolin 1.24.0 (`a235635d9e5a6431ea426431e3e862e965928cd3`). See [known route limitations](https://github.com/chang196700/terraform-provider-pangolin/blob/main/docs/compatibility.md) and [required API-key actions](https://github.com/chang196700/terraform-provider-pangolin/blob/main/docs/permissions.md). Automated acceptance tests use an HTTP fixture server, not a live Pangolin deployment. Edition-specific operations require the corresponding server capabilities.\n")
+		contract := "Contract checked against Pangolin 1.24.0 (`a235635d9e5a6431ea426431e3e862e965928cd3`)."
+		if d.Name == "role_client_settings" {
+			contract = "Not part of the Pangolin 1.24.0 baseline; contract checked against Pangolin 1.27.2 (`1a4296fc2b3681a168f2f96a5774ada2c220951f`)."
+		}
+		b.WriteString("\n## API compatibility and permissions\n\n" + contract + " See [known route limitations](https://github.com/chang196700/terraform-provider-pangolin/blob/main/docs/compatibility.md) and [required API-key actions](https://github.com/chang196700/terraform-provider-pangolin/blob/main/docs/permissions.md). Automated acceptance tests use an HTTP fixture server, not a live Pangolin deployment. Edition-specific operations require the corresponding server capabilities.\n")
 		files["docs/resources/"+d.Name+".md"] = []byte(b.String())
 		files["examples/resources/pangolin_"+d.Name+"/resource.tf"] = []byte(example + "\n")
 		files["examples/resources/pangolin_"+d.Name+"/import.sh"] = []byte("terraform import pangolin_" + d.Name + ".example '" + importExample(d) + "'\n")
@@ -243,6 +247,10 @@ func resourceExample(d Definition) string {
 		values["amount"] = 1000000
 	case "virtual_api_key":
 		values["all_resources"] = true
+	case "role_client_settings":
+		values["override_dns"] = true
+		values["primary_dns"] = "10.0.0.53"
+		values["match_domains"] = []any{"corp.example.com"}
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "resource \"pangolin_%s\" \"example\" {\n", d.Name)
@@ -313,6 +321,7 @@ func coverageDocument() ([]byte, error) {
 	}
 	fmt.Fprintf(&b, "\nTotal: **%d operations** in the supplied OpenAPI document.\n", count)
 	b.WriteString("\n## Fixed-source routes omitted from `openapi.yaml`\n\nThe pinned Pangolin source registers the following Bearer Integration routes even though they are absent from the supplied OpenAPI document. The domain lifecycle routes are implemented by `pangolin_domain`; the resource-name route is exposed as `pangolin_resource_names`. The restart endpoint remains an imperative operation and is intentionally not modeled as Terraform state.\n\n| Method | Path | Provider disposition |\n|---|---|---|\n| PUT | `/org/{orgId}/domain` | Mapped: `pangolin_domain` create |\n| DELETE | `/org/{orgId}/domain/{domainId}` | Mapped: `pangolin_domain` destroy |\n| POST | `/org/{orgId}/domain/{domainId}/restart` | Excluded: imperative restart |\n| GET | `/org/{orgId}/resource-names` | Mapped: `pangolin_resource_names` |\n| GET | `/org/{orgId}/public-resource-names` | Alias of `resource-names` |\n\nThe domain update `POST` and deprecated `PATCH` routes are present in the OpenAPI document and are mapped to `pangolin_domain`; their runtime request body is supplied by the fixed server source.\n")
+	b.WriteString("\n## Routes newer than the 1.24.0 baseline\n\nThese Bearer Integration routes were added after the pinned 1.24.0 source and require the stated server version.\n\n| Method | Path | Since | Provider disposition |\n|---|---|---|---|\n| GET | `/role/{roleId}/client-settings` | 1.27.0 | Mapped: `pangolin_role_client_settings` read and data source |\n| POST | `/role/{roleId}/client-settings` | 1.27.0 | Mapped: `pangolin_role_client_settings` create, update and destroy (disables the settings) |\n")
 	if count != 312 {
 		return nil, fmt.Errorf("OpenAPI operation count changed: %d; review coverage before regenerating", count)
 	}
